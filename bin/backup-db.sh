@@ -10,7 +10,12 @@ umask 077
 PROJECT_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 BACKUP_DIR="$PROJECT_DIR/backups"
 
-envval() { grep "^$1=" "$PROJECT_DIR/.env" 2>/dev/null | tail -1 | cut -d= -f2- | tr -d '"' | tr -d "'" | tr -d '\r'; }
+# อ่านค่าจาก .env ให้ตรงกับที่ตัวบอท (dotenv) อ่าน: ตัดหมายเหตุท้ายบรรทัด ( # ...) ช่องว่างหัวท้าย และเครื่องหมายคำพูด
+# ไม่ตัด = "ADMIN_KEY=abc   # หมายเหตุ" จะได้ค่าทั้งก้อนรวมหมายเหตุ แล้วดึงไฟล์สำรองไม่ได้ (403)
+envval() {
+  grep "^$1=" "$PROJECT_DIR/.env" 2>/dev/null | tail -1 | cut -d= -f2- | tr -d '\r' \
+    | sed -E 's/[[:space:]]+#.*$//; s/^[[:space:]]+//; s/[[:space:]]+$//' | tr -d '"' | tr -d "'"
+}
 BASE_URL="${APP_URL:-$(envval APP_URL)}"
 ADMIN_KEY="${ADMIN_KEY:-$(envval ADMIN_KEY)}"
 BASE_URL="${BASE_URL%/}"
