@@ -16,7 +16,7 @@ function client() {
   return _client;
 }
 
-const MODEL = () => process.env.AI_MODEL || 'google/gemini-2.5-flash';
+const MODEL = () => process.env.AI_MODEL || 'google/gemini-3.1-flash-lite';
 const HISTORY_CHARS = 6000; // จำบทสนทนาย้อนหลังได้ราวนี้ — เกินตัดของเก่าสุดทิ้ง
 
 // system prompt ของแชทบอท (รับ briefBlock เป็นพารามิเตอร์ให้เทสสลับได้ — ปกติใช้คำสั่งจาก brief.txt)

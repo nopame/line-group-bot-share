@@ -17,7 +17,7 @@ function client() {
   });
   return _client;
 }
-const VISION_MODEL = () => process.env.VISION_MODEL || 'google/gemini-2.5-flash';
+const VISION_MODEL = () => process.env.VISION_MODEL || 'google/gemini-3.1-flash-lite';
 
 const MAX_BYTES = 15 * 1024 * 1024; // เกิน 15MB ไม่โหลด (กันไฟล์ยักษ์)
 
