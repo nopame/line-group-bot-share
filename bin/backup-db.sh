@@ -50,7 +50,8 @@ wait_for_net || exit 1
 
 # ส่ง key ผ่าน curl config (stdin) — คีย์จะได้ไม่โผล่ใน process list ให้คนอื่นเห็น
 curl --fail --silent --show-error --max-time 120 --config - --output "$TMP" <<CURL_CONFIG
-url = "$BASE_URL/admin/backup?key=$ADMIN_KEY"
+url = "$BASE_URL/admin/backup"
+header = "X-Admin-Key: $ADMIN_KEY"
 CURL_CONFIG
 
 if ! head -c 16 "$TMP" | grep -q "SQLite format 3"; then

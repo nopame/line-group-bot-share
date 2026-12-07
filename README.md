@@ -157,6 +157,7 @@ src/db.js                 SQLite: users / messages
 src/media.js              อ่านรูป เสียง วิดีโอ ไฟล์ แล้วคืนเป็นข้อความ
 src/image-generation.js   สร้างรูปผ่าน OpenRouter + โควตาต่อวัน + ลบรูปเก่าอัตโนมัติ
 src/time.js               เวลาโซนไทย
+src/admin.js              ตรวจรหัส ADMIN_KEY ของ /admin/backup (ส่งทาง header X-Admin-Key)
 scripts/try-chat.js       คุยกับบอทใน Terminal
 bin/backup-db.sh          ดึงไฟล์ฐานข้อมูลมาเก็บในเครื่อง (เก็บ 14 วัน)
 ```

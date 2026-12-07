@@ -191,6 +191,18 @@ async function main() {
     check('โปรไฟล์ไม่เปิด → ยังคุยได้ ชื่อว่าง', db.userName('U-private') === '' && ai.seen[0].opts.name === '');
   }
 
+  {
+    const { checkAdminKey } = require('../src/admin');
+    const K = 'k'.repeat(40);
+    const req = (headers = {}, query = {}) => ({ headers, query });
+    check('ADMIN_KEY ทาง header ถูก → ผ่าน', JSON.stringify(checkAdminKey(req({ 'x-admin-key': K }), K)) === '{"ok":true,"via":"header"}');
+    check('ADMIN_KEY ผิด → ไม่ผ่าน', !checkAdminKey(req({ 'x-admin-key': 'k'.repeat(39) + 'x' }), K).ok);
+    check('ADMIN_KEY ยาวไม่เท่า → ไม่ผ่าน ไม่ throw', !checkAdminKey(req({ 'x-admin-key': 'short' }), K).ok);
+    check('?key= รุ่นเก่ายังผ่าน แต่บอกว่ามาทาง query', JSON.stringify(checkAdminKey(req({}, { key: K }), K)) === '{"ok":true,"via":"query"}');
+    check('ไม่ส่งรหัส → ไม่ผ่าน', !checkAdminKey(req(), K).ok);
+    check('ไม่ตั้ง ADMIN_KEY → ปิด endpoint', !checkAdminKey(req({ 'x-admin-key': K }), '').ok && !checkAdminKey(req({}, { key: K }), undefined).ok);
+  }
+
   console.log(`\n${pass} ผ่าน / ${fail} พัง`);
   for (const s of ['', '-shm', '-wal']) { try { fs.unlinkSync(process.env.DB_PATH + s); } catch {} }
   process.exit(fail ? 1 : 0);
