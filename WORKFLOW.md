@@ -6,15 +6,15 @@
 
 ```mermaid
 flowchart LR
-    LINE[LINE แชทส่วนตัว] -- webhook --> APP
+    LINE[LINE แชทส่วนตัว] -- "webhook (POST /webhook)" --> BOT
     subgraph APP[line-chatbot Express server]
-      WH[/webhook/] --> BOT[bot.js]
+      BOT[bot.js]
       BOT --> DB[(SQLite: users / messages)]
       BOT --> MEDIA[media.js อ่านรูป เสียง ไฟล์]
       BOT --> AI[ai.js]
       BOT --> IMG[image-generation.js สร้างรูป]
       IMG --> FILES[(รูปที่สร้าง หมดอายุ 24 ชม.)]
-      GEN[/generated/:file/] --> FILES
+      GEN[/"/generated/:file"/] --> FILES
       BRIEF[brief.txt คำสั่งประจำตัว] -.-> AI
       BRAND[branding.js ชื่อ คำลงท้าย] -.-> AI
     end
