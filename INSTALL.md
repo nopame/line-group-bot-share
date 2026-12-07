@@ -2,6 +2,8 @@
 
 ทำตามทีละขั้น ใช้เวลาประมาณ 30–45 นาที ไม่ต้องเขียนโปรแกรมเป็น แค่ก๊อปคำสั่งไปวางได้
 
+ใช้ Claude Code อยู่แล้ว ให้ AI ทำตามคู่มือนี้แทนได้ ดู [PROMPT.md](PROMPT.md)
+
 ---
 
 ## สิ่งที่ต้องมีก่อนเริ่ม
@@ -82,7 +84,7 @@
 เปิด Terminal แล้วพิมพ์ทีละบรรทัด:
 
 ```bash
-git clone https://github.com/bizdrive168-commits/line-group-bot-share.git line-chatbot
+git clone https://github.com/nopame/line-group-bot-share.git line-chatbot
 cd line-chatbot
 npm install              # ติดตั้งส่วนประกอบ (ครั้งแรกครั้งเดียว)
 cp .env.example .env     # สร้างไฟล์ตั้งค่าของเราเอง
