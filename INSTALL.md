@@ -146,8 +146,10 @@ npm i -g @railway/cli     # ติดตั้งเครื่องมือ 
 railway login
 railway init              # สร้างโปรเจกต์ใหม่ (ต้องอยู่ในโฟลเดอร์ line-chatbot)
 railway volume add        # ให้ mount ที่ /data — ที่เก็บความจำบทสนทนาถาวร
-railway up --detach       # ส่งโค้ดขึ้นไปรัน (brief.txt ขึ้นไปด้วย)
+railway up --detach --no-gitignore   # ส่งโค้ดขึ้นไปรัน พร้อม brief.txt
 ```
+
+> ต้องใส่ `--no-gitignore` ทุกครั้ง เพราะ `railway up` ข้ามไฟล์ที่อยู่ใน `.gitignore` ซึ่งมี `brief.txt` อยู่ด้วย ไม่ใส่ = บอทบนคลาวด์ไม่รู้ข้อมูลร้าน ไม่ต้องห่วงเรื่องรหัสลับ ไฟล์ `.railwayignore` กัน `.env` และไฟล์ฐานข้อมูลไว้แล้ว
 
 จากนั้นเข้าหน้าเว็บ Railway → โปรเจกต์ของเรา → **Variables** ใส่ค่าให้ครบ:
 
@@ -193,7 +195,7 @@ railway up --detach       # ส่งโค้ดขึ้นไปรัน (br
 ## เปลี่ยนหน้าที่บอททีหลัง
 
 1. แก้ `brief.txt` ในเครื่อง → ลอง `npm run chat` ให้พอใจ
-2. `railway up --detach` (ในโฟลเดอร์ line-chatbot) — บอทใช้คำสั่งใหม่ทันทีที่ขึ้นเสร็จ
+2. `railway up --detach --no-gitignore` (ในโฟลเดอร์ line-chatbot) — บอทใช้คำสั่งใหม่ทันทีที่ขึ้นเสร็จ
 
 เปลี่ยนชื่อบอท: แก้ `BOT_NAME` ใน Railway → Variables → Redeploy แล้วไปแก้ชื่อ OA ที่ [manager.line.biz](https://manager.line.biz) ให้ตรงกัน
 
@@ -219,7 +221,7 @@ railway up --detach       # ส่งโค้ดขึ้นไปรัน (br
 | Verify webhook ไม่ผ่าน | `LINE_CHANNEL_SECRET` ผิด หรือยังไม่ Redeploy | เช็คค่าใน Variables แล้ว Redeploy |
 | ได้ข้อความสำเร็จรูปซ้อนกับคำตอบบอท | ยังไม่ปิด auto-reply / greeting | ขั้นที่ 3 ข้อ 2 |
 | บอทตอบ "ระบบสะดุด" ทุกข้อความ | คีย์ OpenRouter ผิด หรือเครดิตหมด | เช็คที่ openrouter.ai |
-| บอทไม่ทำตาม brief.txt | แก้ไฟล์แล้วยังไม่ได้ `railway up` | ขั้น "เปลี่ยนหน้าที่บอททีหลัง" |
+| บอทไม่ทำตาม brief.txt | แก้ไฟล์แล้วยังไม่ได้ `railway up` หรือลืมใส่ `--no-gitignore` (brief.txt เลยไม่ขึ้นไป) | ขั้น "เปลี่ยนหน้าที่บอททีหลัง" |
 | ส่งข้อความเสียงแล้วบอทฟังไม่ออก | ไม่ได้ตั้ง `RAILPACK_DEPLOY_APT_PACKAGES=ffmpeg` | เพิ่มตัวแปรแล้ว Redeploy |
 | บอทบอกว่า "ครบ 100 ข้อความแล้ว" | ถึงเพดานต่อคนต่อวัน | ตั้ง `DAILY_LIMIT` ให้มากขึ้น (`0` = ไม่จำกัด) |
 | บอทพูดวันเวลาผิด | ไม่ได้ตั้ง `TZ=Asia/Bangkok` | เพิ่มตัวแปรแล้ว Redeploy |
