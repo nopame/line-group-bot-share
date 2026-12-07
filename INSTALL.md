@@ -84,7 +84,7 @@
 เปิด Terminal แล้วพิมพ์ทีละบรรทัด:
 
 ```bash
-git clone https://github.com/bizdrive168-commits/line-group-bot-share.git line-chatbot
+git clone https://github.com/nopame/line-group-bot-share.git line-chatbot
 cd line-chatbot
 npm install              # ติดตั้งส่วนประกอบ (ครั้งแรกครั้งเดียว)
 cp .env.example .env     # สร้างไฟล์ตั้งค่าของเราเอง
