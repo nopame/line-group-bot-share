@@ -60,6 +60,16 @@ async function main() {
   check('BOT_POLITE=ชาย → ลงท้ายครับ', branding.toMale('สวัสดีค่ะ ฝากตัวด้วยนะคะ') === 'สวัสดีครับ ฝากตัวด้วยนะครับ');
   check('BOT_POLITE=ชาย ไม่ทำคำว่าคะแนนพัง', branding.toMale('ได้ 5 คะแนนค่ะ') === 'ได้ 5 คะแนนครับ');
   check('ค่าเริ่มต้น (หญิง) ไม่แตะข้อความ', branding.resolve({}).say('สวัสดีค่ะ') === 'สวัสดีค่ะ');
+  // ข้อความสำเร็จรูปในโค้ดต้องเขียนแบบ ค่ะ/คะ แล้วให้ say() แปลงเป็น ครับ เอง — ห้ามฮาร์ดโค้ด "ครับ"
+  // (ไม่งั้นบอทที่ตั้งเป็น ค่ะ จะหลุดพูด ครับ) ยกเว้น branding.js ที่เป็นตัวแปลง
+  check('ข้อความในโค้ดไม่ฮาร์ดโค้ด ครับ', (() => {
+    const dir = path.join(__dirname, '..', 'src');
+    return fs.readdirSync(dir)
+      .filter((f) => f.endsWith('.js') && f !== 'branding.js')
+      .every((f) => !fs.readFileSync(path.join(dir, f), 'utf8').includes('ครับ'));
+  })());
+  check('ข้อความสร้างภาพ → ครับ เมื่อ BOT_POLITE=ชาย',
+    branding.resolve({ BOT_POLITE: 'ชาย' }).say(require('../src/image-generation').HELP).includes('ได้ครับ'));
 
   // ===== คำสั่งประจำตัว — เจ้าของสั่งว่าบอททำหน้าที่อะไร =====
   check('คำสั่งมาจาก BOT_BRIEF', brief.SOURCE === 'env' && brief.TEXT.includes('ร้านขนมบ้านมะลิ'));
