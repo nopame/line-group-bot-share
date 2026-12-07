@@ -81,6 +81,7 @@ Token, Secret และคีย์ทั้งหมด **คุณวางล
    - เตรียมโฟลเดอร์ตามหัวข้อ "โฟลเดอร์และโค้ด"
    - อ่าน README.md, INSTALL.md, .env.example, brief.example.txt, .gitignore และ .railwayignore ให้จบ
    - npm install → npm test ต้องขึ้น "0 พัง" และ fail 0
+     ถ้า npm install ขึ้นคำเตือน allowScripts หรือ install-scripts ของ better-sqlite3 ไม่ต้องแก้ ถ้า npm test ผ่านถือว่าใช้ได้
 
 2. เขียน brief.txt และ .env
    - brief.txt: เขียนตาม 4 หัวข้อใน brief.example.txt (บอทคือใคร / ต้องรู้อะไร / ตอบแบบไหน / ห้ามทำอะไร)
@@ -98,7 +99,10 @@ Token, Secret และคีย์ทั้งหมด **คุณวางล
    - ใน developers.line.biz แท็บ Messaging API เปิดสวิตช์ "Use webhook" ไว้เลย
    - วาง LINE_CHANNEL_ACCESS_TOKEN, LINE_CHANNEL_SECRET และ OPENROUTER_API_KEY ลง .env
      (บัญชี OpenRouter ต้องเติมเงินอย่างน้อย $5)
-   - สมัคร Railway แล้วพิมพ์ ! railway login ในช่องแชทนี้ ให้ล็อกอินผ่านเบราว์เซอร์จนเสร็จ
+   - สมัคร Railway ที่ railway.com
+   หลังแสดงกล่องแดง ให้คุณรัน railway login --browserless เองแบบเบื้องหลัง (background)
+   แล้วอ่านรหัสกับลิงก์ที่มันพิมพ์ออกมา ใส่ไว้ในกล่องแดงเดียวกัน ให้ฉันเปิดลิงก์ กรอกรหัส แล้วกดยืนยัน
+   (ไม่ต้องให้ฉันพิมพ์คำสั่งเอง เพราะบางหน้าจอ เช่น VS Code ใช้ ! นำหน้าคำสั่งไม่ได้)
 
 4. เช็ก .env และทดสอบในเครื่อง
    - เช็กว่า 3 ค่าจากฉันไม่ว่าง โดยไม่พิมพ์ค่าออกมา และเช็กว่า railway whoami ผ่าน
@@ -109,18 +113,22 @@ Token, Secret และคีย์ทั้งหมด **คุณวางล
    - ไม่ผ่านให้แก้ brief.txt แล้วลองใหม่ ไม่เกิน 3 รอบ
    - โชว์คำถามและคำตอบเป็นตาราง (คำถาม / คำตอบ / ผ่าน ✅ หรือ ไม่ผ่าน ❌) แล้วทำต่อเลย ไม่ต้องรอ
 
-5. ขึ้น Railway (INSTALL.md ขั้นที่ 9)
-   - railway init --name <ชื่อบอทเป็นภาษาอังกฤษ> (ถ้าถาม workspace ให้ใช้ flag เลือกอันแรก)
-   - railway up --detach ครั้งแรกเพื่อให้มี service แล้ว link service นั้น
-   - สร้าง volume ที่ /data (railway volume add --mount-path /data)
-   - ตั้ง Variables ทุกตัวที่มีค่าใน .env เพิ่ม DB_PATH=/data/chatbot.db และ RAILPACK_DEPLOY_APT_PACKAGES=ffmpeg
-     ให้เขียนสคริปต์ชั่วคราวนอกโฟลเดอร์โปรเจกต์ อ่าน .env แล้วเรียก railway variables --set ... --skip-deploys
-     ห้ามแสดงค่าบนจอ ใช้เสร็จแล้วลบสคริปต์ทิ้ง
-   - railway domain เพื่อสร้างโดเมน → ใส่ APP_URL=https://<โดเมน> ทั้งใน .env และ Railway Variables
-   - railway up --detach อีกครั้ง แล้วรอจน https://<โดเมน>/health ตอบ {"ok":true} (เช็กทุก 20 วินาที สูงสุด 10 นาที)
-   - เช็ก brief.txt ขึ้นไปจริง: .gitignore มี brief.txt ซึ่ง railway up อาจข้ามไป
-     ดู railway logs ว่าบอทโหลด brief.txt หรือไม่ ถ้าไม่ ให้ตรวจว่า .railwayignore กัน .env, *.db, backups/ ไว้แล้ว
-     จากนั้นใช้ railway up --detach --no-gitignore แทน และใช้แบบนี้ทุกครั้งต่อจากนี้
+5. ขึ้น Railway (INSTALL.md ขั้นที่ 9) ทำตามลำดับนี้ ไม่ต้อง deploy ก่อนตั้งค่าเสร็จ
+   - railway init -n <ชื่อบอทเป็นภาษาอังกฤษ> (ถ้ามีหลาย workspace ให้ใส่ -w <ชื่อ workspace แรก>)
+   - railway add --service <ชื่อเดียวกัน> เพื่อสร้าง service เปล่า แล้ว railway link ให้ผูกกับ service นั้น
+   - railway volume add -m /data
+   - ตั้ง Variables: เขียนสคริปต์ node ชั่วคราวนอกโฟลเดอร์โปรเจกต์
+     อ่าน .env ด้วย require('dotenv').parse (ห้ามตัดข้อความที่ = เอง เพราะบางบรรทัดมีหมายเหตุ # ต่อท้าย เช่น TZ)
+     ส่งทุกตัวที่มีค่า ยกเว้น PORT (Railway ตั้งให้เอง) เพิ่ม DB_PATH=/data/chatbot.db และ RAILPACK_DEPLOY_APT_PACKAGES=ffmpeg
+     ส่งทีละตัวด้วย railway variable set <KEY> --stdin --skip-deploys แล้วป้อนค่าทาง stdin
+     ค่าจะได้ไม่อยู่ในบรรทัดคำสั่ง ห้ามแสดงค่าบนจอ ใช้เสร็จแล้วลบสคริปต์ทิ้ง
+   - railway domain เพื่อสร้างโดเมน → เพิ่มบรรทัด APP_URL=https://<โดเมน> ใน .env (ไม่มีหมายเหตุต่อท้าย) และตั้งใน Railway Variables
+   - railway up --detach --no-gitignore แล้วรอจน https://<โดเมน>/health ตอบ {"ok":true} (เช็กทุก 20 วินาที สูงสุด 10 นาที)
+     ต้องใส่ --no-gitignore ทุกครั้ง เพราะ railway up ข้ามไฟล์ใน .gitignore ซึ่งมี brief.txt อยู่
+     .railwayignore กัน .env, *.db, node_modules/ และ backups/ ไว้แล้ว ตรวจไฟล์นี้ก่อน up ครั้งแรก
+   - เช็กว่า brief.txt ขึ้นไปจริง: railway logs --lines 200 ต้องเห็นบรรทัด
+     [brief] ใช้คำสั่งประจำตัวจาก ไฟล์ brief.txt
+   - ทุกครั้งที่ใช้ railway logs ต้องใส่ --lines หรือ --since เสมอ ถ้าไม่ใส่ มันจะดู log สดไม่มีวันจบ แล้วงานจะค้าง
 
 6. ต่อ Webhook ผ่าน LINE API เอง
    ส่ง header "Authorization: Bearer <LINE_CHANNEL_ACCESS_TOKEN จาก .env>" โดยไม่พิมพ์ค่าออกมา
@@ -135,17 +143,21 @@ Token, Secret และคีย์ทั้งหมด **คุณวางล
    - รัน bash bin/backup-db.sh หนึ่งครั้ง ต้องได้ไฟล์ใน backups/
    - ตั้งให้รันอัตโนมัติทุกวันเวลา 02:00 แล้วสั่งรันทันทีหนึ่งครั้งเพื่อทดสอบว่าได้ไฟล์จริง
      macOS: ใช้ launchd/backup.plist.example
-     Windows: ใช้ Task Scheduler (schtasks) สร้างงานชื่อ LineBotBackup รัน bin/backup-db.sh ด้วย bash.exe ของ Git Bash
+     Windows: ใช้ PowerShell cmdlet ห้ามใช้ schtasks /TR (เครื่องหมายคำพูดซ้อนกันจนพัง) เช่น
+       $a = New-ScheduledTaskAction -Execute "C:\Program Files\Git\bin\bash.exe" -Argument "-lc 'bash bin/backup-db.sh >> backups/backup.log 2>&1'" -WorkingDirectory "<โฟลเดอร์โปรเจกต์>"
+       Register-ScheduledTask -TaskName LineBotBackup -Action $a -Trigger (New-ScheduledTaskTrigger -Daily -At 2:00AM) -Settings (New-ScheduledTaskSettingsSet -StartWhenAvailable) -Force
+       Start-ScheduledTask -TaskName LineBotBackup แล้วเช็กว่ามีไฟล์ใหม่ใน backups/ และ backups/backup.log ขึ้น OK
+       (หา path ของ bash.exe จริงก่อน ถ้าไม่ได้อยู่ที่ C:\Program Files\Git)
      Linux: ใช้ crontab
    - บอกฉันว่าจะสำรองได้เฉพาะตอนเปิดเครื่องอยู่
 
 8. 🙋 จุดที่ 2
-   - ดึง basicId จาก GET https://api.line.me/v2/bot/info
-   - แสดงในกล่องแดง: ลิงก์ https://line.me/R/ti/p/<basicId> และสิ่งที่ต้องลอง
+   - ดึง basicId จาก GET https://api.line.me/v2/bot/info (ขึ้นต้นด้วย @ ให้คง @ ไว้ในลิงก์)
+   - แสดงในกล่องแดง: ลิงก์ https://line.me/R/ti/p/<basicId> (เช่น https://line.me/R/ti/p/@abc1234) และสิ่งที่ต้องลอง
      แอดเพื่อน (บอทต้องทักทายทันที) แล้วลอง 3 อย่าง:
      ถามเรื่องที่อยู่ใน brief / ถามเรื่องที่ไม่มีใน brief (ต้องไม่เดา) / ส่งรูปหรือข้อความเสียง
      ลองเสร็จให้พิมพ์ "ลองแล้ว" พร้อมเล่าสั้น ๆ ว่าตรงไหนแปลก
-   - จากนั้นอ่าน railway logs ย้อนหลัง ถ้ามี error ให้แก้แล้วบอกให้ฉันลองข้อนั้นใหม่
+   - จากนั้นอ่าน log ย้อนหลังด้วย railway logs --since 30m ถ้ามี error ให้แก้แล้วบอกให้ฉันลองข้อนั้นใหม่
 
 9. รายงานปิดงาน
    - task list ต้องเป็น completed ครบ 9 ขั้น
@@ -153,6 +165,6 @@ Token, Secret และคีย์ทั้งหมด **คุณวางล
      ข้อไหนเช็กเองไม่ได้ให้เขียนว่า "ฉันต้องเช็กเอง" ข้อที่เป็น ❌ ให้สรุปซ้ำในกล่องแดงท้ายรายงาน
    - URL ของบอท และบอกว่า ADMIN_KEY อยู่ในไฟล์ .env (ห้ามพิมพ์ค่า)
    - ค่าใช้จ่ายโดยประมาณต่อเดือน (Railway + ค่า AI ต่อข้อความ + ค่าสร้างรูปถ้าเปิด)
-   - วิธีแก้หน้าที่บอททีหลัง: แก้ brief.txt → npm run chat → railway up --detach
-     (ถ้าขั้นที่ 5 ต้องใช้ --no-gitignore ให้เขียนคำสั่งเต็มที่ใช้จริง)
+   - วิธีแก้หน้าที่บอททีหลัง: แก้ brief.txt → npm run chat → railway up --detach --no-gitignore
+     (ต้องมี --no-gitignore ไม่งั้น brief.txt ใหม่จะไม่ขึ้นไป)
 ````
