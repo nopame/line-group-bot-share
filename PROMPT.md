@@ -141,7 +141,7 @@ Claude จะทำงานเองเกือบทั้งหมด เม
 
 ## ลำดับงาน (9 ขั้น)
 1. เตรียมเครื่อง
-   - เช็ก git, Node 20 ขึ้นไป และ Railway CLI ถ้าไม่มีให้ติดตั้งเอง (Railway CLI ใช้ npm i -g @railway/cli)
+   - เช็ก git, Node 22 ขึ้นไป (Node 20 หมดอายุการดูแลแล้ว ถ้าเจอให้ติดตั้งรุ่น LTS ใหม่) และ Railway CLI ถ้าไม่มีให้ติดตั้งเอง (Railway CLI ใช้ npm i -g @railway/cli)
    - เตรียมโฟลเดอร์ตามหัวข้อ "โฟลเดอร์และโค้ด"
    - อ่าน README.md, INSTALL.md, .env.example, brief.example.txt, .gitignore และ .railwayignore ให้จบ
    - npm install → npm test ต้องขึ้น "0 พัง" และ fail 0

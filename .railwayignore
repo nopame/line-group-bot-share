@@ -7,3 +7,4 @@ logs/
 backups/
 .DS_Store
 README.md
+generated-images/

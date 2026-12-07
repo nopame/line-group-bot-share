@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- ตั้งให้ macOS ดึงไฟล์สำรองทุกคืนตี 3:37
      วิธีใช้:
+       0) mkdir -p logs   (launchd ไม่สร้างโฟลเดอร์ให้ ไม่มีโฟลเดอร์นี้ = log หายเงียบ)
        1) แก้ /PATH/TO/line-chatbot ให้เป็นที่อยู่จริงของโฟลเดอร์นี้ (pwd)
        2) cp launchd/backup.plist.example ~/Library/LaunchAgents/line-chatbot-backup.plist
        3) launchctl load ~/Library/LaunchAgents/line-chatbot-backup.plist

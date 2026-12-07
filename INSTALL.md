@@ -14,9 +14,9 @@
 | บัญชี LINE Official Account | [manager.line.biz](https://manager.line.biz) | ฟรี |
 | คีย์ AI (OpenRouter) | [openrouter.ai/keys](https://openrouter.ai/keys) | เติมเงินตามใช้จริง เริ่มที่ ~$5 |
 | ที่รันบอท 24 ชม. | [railway.com](https://railway.com) หรือคลาวด์อื่นที่รัน Node.js ได้ | ~$5 ต่อเดือน |
-| Node.js 20 ขึ้นไป (เฉพาะตอนลองในเครื่อง) | [nodejs.org](https://nodejs.org) | ฟรี |
+| Node.js 22 ขึ้นไป (เฉพาะตอนลองในเครื่อง) | [nodejs.org](https://nodejs.org) เลือกรุ่น LTS | ฟรี |
 
-ค่า AI ตกข้อความละประมาณ 5–15 สตางค์ ขึ้นกับความยาวของคำสั่งประจำตัวและบทสนทนา
+ค่า AI ตกข้อความละประมาณ 5–15 สตางค์ ขึ้นกับความยาวของคำสั่งประจำตัวและบทสนทนา ถ้าเปิดให้บอทสร้างรูป (เปิดอยู่เป็นค่าเริ่มต้น) จะคิดเพิ่มต่อรูป ปิดได้ในขั้นที่ 6
 
 ---
 
@@ -95,15 +95,24 @@ cp .env.example .env     # สร้างไฟล์ตั้งค่าข�
 เปิดไฟล์ `.env` ด้วยโปรแกรมแก้ข้อความอะไรก็ได้ แล้วกรอก:
 
 ```ini
-BOT_NAME=น้องมะลิ                      # ← ชื่อจากขั้นที่ 1 (ให้ตรงกับชื่อ OA)
+# ชื่อจากขั้นที่ 1 (ให้ตรงกับชื่อ OA)
+BOT_NAME=น้องมะลิ
 
+# ที่ก๊อปจากขั้นที่ 4 และ 5
 LINE_CHANNEL_ACCESS_TOKEN=<ที่ก๊อปจากขั้นที่ 4>
 LINE_CHANNEL_SECRET=<ที่ก๊อปจากขั้นที่ 4>
 OPENROUTER_API_KEY=<ที่ก๊อปจากขั้นที่ 5>
 
-ADMIN_KEY=ตั้งรหัสยาวๆ-เดาไม่ได้        # ← รหัสดาวน์โหลดไฟล์สำรองแชท
-TZ=Asia/Bangkok                        # ← ห้ามลบ
+# รหัสดาวน์โหลดไฟล์สำรองแชท ตั้งให้ยาว 40 ตัวขึ้นไป เดาไม่ได้
+ADMIN_KEY=ตั้งรหัสยาวๆ-เดาไม่ได้
+
+# ห้ามลบ
+TZ=Asia/Bangkok
 ```
+
+เขียนหมายเหตุ (`# ...`) ไว้บรรทัดบนเสมอ อย่าเขียนต่อท้ายค่าในบรรทัดเดียวกัน
+
+ไม่อยากให้บอทสร้างรูป (มีค่า AI เพิ่มต่อรูป) ให้เพิ่มบรรทัด `IMAGE_GENERATION_ENABLED=false`
 
 ---
 
@@ -141,17 +150,19 @@ npm run chat     # คุยกับบอทใน Terminal ด้วยคำ
 
 บอทต้องออนไลน์ตลอดเวลา รันบนเครื่องตัวเองแล้วปิดฝาโน้ตบุ๊ก = บอทหยุดตอบ
 
+**1) สร้างโปรเจกต์และที่เก็บข้อมูล** (ในโฟลเดอร์ line-chatbot)
+
 ```bash
-npm i -g @railway/cli     # ติดตั้งเครื่องมือ (ครั้งเดียว)
-railway login
-railway init              # สร้างโปรเจกต์ใหม่ (ต้องอยู่ในโฟลเดอร์ line-chatbot)
-railway volume add        # ให้ mount ที่ /data — ที่เก็บความจำบทสนทนาถาวร
-railway up --detach --no-gitignore   # ส่งโค้ดขึ้นไปรัน พร้อม brief.txt
+npm i -g @railway/cli                 # ติดตั้งเครื่องมือ (ครั้งเดียว)
+railway login                         # เปิดเบราว์เซอร์ให้ล็อกอิน
+railway init                          # สร้างโปรเจกต์ใหม่ ตั้งชื่ออะไรก็ได้
+railway add --service                 # สร้าง service สำหรับบอท ตั้งชื่ออะไรก็ได้ แล้วเลือกให้ผูกกับโฟลเดอร์นี้
+railway volume add --mount-path /data # ที่เก็บความจำบทสนทนาถาวร (ต้องมี service ก่อน)
 ```
 
-> ต้องใส่ `--no-gitignore` ทุกครั้ง เพราะ `railway up` ข้ามไฟล์ที่อยู่ใน `.gitignore` ซึ่งมี `brief.txt` อยู่ด้วย ไม่ใส่ = บอทบนคลาวด์ไม่รู้ข้อมูลร้าน ไม่ต้องห่วงเรื่องรหัสลับ ไฟล์ `.railwayignore` กัน `.env` และไฟล์ฐานข้อมูลไว้แล้ว
+ถ้าคำสั่งไหนถามให้เลือก ให้เลือกโปรเจกต์และ service ที่เพิ่งสร้าง
 
-จากนั้นเข้าหน้าเว็บ Railway → โปรเจกต์ของเรา → **Variables** ใส่ค่าให้ครบ:
+**2) ใส่ค่าตั้ง** เข้าหน้าเว็บ Railway → โปรเจกต์ของเรา → service บอท → **Variables** ใส่ค่าให้ครบ:
 
 | ตัวแปร | ค่า |
 |---|---|
@@ -164,9 +175,19 @@ railway up --detach --no-gitignore   # ส่งโค้ดขึ้นไป�
 | `TZ` | `Asia/Bangkok` |
 | `RAILPACK_DEPLOY_APT_PACKAGES` | `ffmpeg` (ไม่ใส่ = ฟังข้อความเสียง/ดูวิดีโอไม่ได้) |
 
-ตั้งค่าอื่นใน `.env` ไว้ด้วย (เช่น `BOT_POLITE`, `BOT_GREETING`) ต้องใส่ใน Variables ด้วยเหมือนกัน
+ตั้งค่าอื่นใน `.env` ไว้ด้วย (เช่น `BOT_POLITE`, `BOT_GREETING`, `IMAGE_GENERATION_ENABLED`) ต้องใส่ใน Variables ด้วยเหมือนกัน
 
-ใส่ครบแล้วไปที่ **Settings → Networking → Generate Domain** จะได้ที่อยู่แบบ `https://xxxx.up.railway.app` — ก๊อปเก็บไว้
+**3) ส่งโค้ดขึ้นไปรัน**
+
+```bash
+railway up --detach --no-gitignore    # ส่งโค้ดขึ้นไปรัน พร้อม brief.txt
+```
+
+> ต้องใส่ `--no-gitignore` ทุกครั้ง เพราะ `railway up` ข้ามไฟล์ที่อยู่ใน `.gitignore` ซึ่งมี `brief.txt` อยู่ด้วย ไม่ใส่ = บอทบนคลาวด์ไม่รู้ข้อมูลร้าน ไม่ต้องห่วงเรื่องรหัสลับ ไฟล์ `.railwayignore` กัน `.env` และไฟล์ฐานข้อมูลไว้แล้ว
+
+**4) สร้างที่อยู่ของบอท** ไปที่ **Settings → Networking → Generate Domain** จะได้ที่อยู่แบบ `https://xxxx.up.railway.app` ก๊อปเก็บไว้ (หรือพิมพ์ `railway domain`)
+
+เช็กว่าบอทออนไลน์: เปิด `https://xxxx.up.railway.app/health` ในเบราว์เซอร์ ต้องเห็น `{"ok":true}`
 
 > เปลี่ยนค่าตัวแปรเมื่อไหร่ ต้องกด **Redeploy** หนึ่งครั้ง บอทถึงจะรับค่าใหม่
 
@@ -189,6 +210,7 @@ railway up --detach --no-gitignore   # ส่งโค้ดขึ้นไป�
    - พิมพ์ถามเรื่องที่เขียนไว้ใน `brief.txt` → ต้องตอบถูก
    - ถามเรื่องที่ไม่ได้เขียนไว้ → ต้องบอกว่าไม่ทราบ ไม่เดา
    - ส่งรูปสลิปหรือข้อความเสียง → ต้องตอบต่อจากสิ่งที่อยู่ในรูป/เสียง
+4. ถ้าเปิดการสร้างรูปไว้ ลองพิมพ์ `สร้างภาพ แมวนอนบนกล่องคุกกี้` → ต้องได้รูปกลับมา (คนละ 3 รูปต่อวัน ปรับได้ด้วย `IMAGE_DAILY_LIMIT`)
 
 ---
 
@@ -209,7 +231,10 @@ railway up --detach --no-gitignore   # ส่งโค้ดขึ้นไป�
 
 1. ใส่ `APP_URL=https://xxxx.up.railway.app` ลงในไฟล์ `.env` ในเครื่อง
 2. สั่ง `bash bin/backup-db.sh` — จะได้ไฟล์ใน `backups/chatbot-YYYYMMDD.db`
-3. อยากให้ดึงอัตโนมัติทุกคืน (macOS): ทำตามคำอธิบายในไฟล์ `launchd/backup.plist.example`
+3. อยากให้ดึงอัตโนมัติทุกคืน
+   - macOS: ทำตามคำอธิบายในไฟล์ `launchd/backup.plist.example`
+   - Windows: ใช้ Task Scheduler รัน `bin/backup-db.sh` ด้วย Git Bash (คำสั่งตัวอย่างอยู่ใน [PROMPT.md](PROMPT.md) ขั้นที่ 7 หรือสั่ง Claude Code ให้ตั้งให้)
+   - Linux: ใช้ `crontab -e` เพิ่มบรรทัด `37 3 * * * cd /ที่อยู่/line-chatbot && bash bin/backup-db.sh >> logs/backup.log 2>&1` (สร้างโฟลเดอร์ `logs` ก่อนด้วย `mkdir -p logs`)
 
 ---
 
