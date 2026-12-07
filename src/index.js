@@ -8,6 +8,7 @@ const { createBot } = require('./bot');
 const { BOT } = require('./branding');
 const brief = require('./brief');
 const { imageHandler, imageDirectory, cleanImages } = require('./image-generation');
+const { checkAdminKey } = require('./admin');
 
 // เตือนค่าที่ยังไม่ได้ตั้ง แต่ไม่ปิดเซิร์ฟเวอร์ (ลองบูตในเครื่องก่อนผูก LINE ได้)
 const missing = ['LINE_CHANNEL_ACCESS_TOKEN', 'LINE_CHANNEL_SECRET', 'OPENROUTER_API_KEY'].filter((k) => !process.env[k]);
@@ -53,7 +54,12 @@ imageCleanup.unref();
 
 // ดาวน์โหลดไฟล์ฐานข้อมูลไว้สำรอง (bin/backup-db.sh เรียกทุกคืน) — ต้องมี ADMIN_KEY
 app.get('/admin/backup', (req, res) => {
-  if (!process.env.ADMIN_KEY || req.query.key !== process.env.ADMIN_KEY) return res.status(403).send('forbidden');
+  // รหัสส่งทาง header X-Admin-Key (ไม่ใส่ใน URL กันรหัสไปค้างใน log) — ดู src/admin.js
+  const auth = checkAdminKey(req, process.env.ADMIN_KEY);
+  if (!auth.ok) return res.status(403).send('forbidden');
+  if (auth.via === 'query') {
+    console.warn('[admin] รับรหัสทาง ?key= ซึ่งเสี่ยงหลุดใน log — git pull เพื่ออัปเดต bin/backup-db.sh ให้ส่งทาง header');
+  }
   const file = process.env.DB_PATH || path.join(__dirname, '..', 'chatbot.db');
   db.pragma('wal_checkpoint(TRUNCATE)');
   res.download(file, `chatbot-${dayjs().format('YYYY-MM-DD')}.db`);
