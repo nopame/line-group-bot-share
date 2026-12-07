@@ -160,21 +160,21 @@ function createBot({ client, db = require('./db'), ai = require('./ai'), media =
         if (result.status === 'duplicate') return 'ignored';
         if (result.status !== 'generated') {
           const answers = {
-            limit: 'วันนี้ถึงจำนวนครั้งสร้างภาพที่กำหนดแล้วครับ ลองใหม่พรุ่งนี้ได้ครับ',
-            busy: 'กำลังสร้างภาพก่อนหน้าให้คุณอยู่ครับ รอภาพนั้นเสร็จก่อนนะครับ',
-            too_long: 'กรุณาย่อรายละเอียดภาพให้ไม่เกิน 2,000 ตัวอักษรครับ',
-            disabled: 'ขณะนี้ปิดบริการสร้างภาพชั่วคราวครับ',
+            limit: 'วันนี้ถึงจำนวนครั้งสร้างภาพที่กำหนดแล้วค่ะ ลองใหม่พรุ่งนี้ได้นะคะ',
+            busy: 'กำลังสร้างภาพก่อนหน้าให้คุณอยู่ค่ะ รอภาพนั้นเสร็จก่อนนะคะ',
+            too_long: 'กรุณาย่อรายละเอียดภาพให้ไม่เกิน 2,000 ตัวอักษรค่ะ',
+            disabled: 'ขณะนี้ปิดบริการสร้างภาพชั่วคราวค่ะ',
           };
-          await send(event.replyToken, userId, answers[result.status] || 'ยังสร้างภาพไม่ได้ครับ ลองใหม่ภายหลังครับ');
+          await send(event.replyToken, userId, answers[result.status] || 'ยังสร้างภาพไม่ได้ค่ะ ลองใหม่ภายหลังนะคะ');
           return `image_${result.status}`;
         }
-        const delivered = await send(event.replyToken, userId, [textMsg('สร้างภาพให้แล้วครับ ภาพนี้สร้างโดย AI เป็นภาพจำลอง ไม่ใช่ภาพยืนยันสินค้าจริงครับ'), result.message]);
+        const delivered = await send(event.replyToken, userId, [textMsg('สร้างภาพให้แล้วค่ะ ภาพนี้สร้างโดย AI เป็นภาพจำลอง ไม่ใช่ภาพยืนยันสินค้าจริงนะคะ'), result.message]);
         if (delivered === 'fail') return 'image_delivery_error';
         db.logMessage(userId, 'bot', null, 'generated_image', `[ภาพที่สร้างโดย AI] ${imagePrompt}`);
         return 'image_generated';
       } catch (e) {
         console.error('[image]', e.message);
-        await send(event.replyToken, userId, 'ขอโทษครับ สร้างภาพครั้งนี้ไม่สำเร็จ อาจเกิดจากบริการไม่พร้อม เครดิตไม่พอ หรือคำขอไม่ผ่านเงื่อนไข กรุณาลองใหม่ภายหลังครับ');
+        await send(event.replyToken, userId, 'ขอโทษค่ะ สร้างภาพครั้งนี้ไม่สำเร็จ อาจเกิดจากบริการไม่พร้อม เครดิตไม่พอ หรือคำขอไม่ผ่านเงื่อนไข กรุณาลองใหม่ภายหลังนะคะ');
         return 'image_error';
       }
     }

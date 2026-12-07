@@ -6,7 +6,7 @@ const sharp = require('sharp');
 const TTL = 24 * 60 * 60 * 1000;
 const MAX_BYTES = 8 * 1024 * 1024;
 const FILE = /^[a-f0-9]{48}(?:-preview)?\.jpg$/;
-const HELP = 'สั่งสร้างภาพได้ครับ เช่น “สร้างภาพ ผ้าม้วนสีฟ้าบนชั้นวาง” หรือ /image ตามด้วยรายละเอียดภาพ';
+const HELP = 'สั่งสร้างภาพได้ค่ะ เช่น “สร้างภาพ ผ้าม้วนสีฟ้าบนชั้นวาง” หรือ /image ตามด้วยรายละเอียดภาพ';
 
 function imageCommand(text) {
   const match = String(text).trim().match(/^(?:ช่วย\s*|กรุณา\s*)?(?:\/image\b|สร้าง(?:รูปภาพ|รูป|ภาพ)|วาด(?:รูปภาพ|รูป|ภาพ)|generate\s+(?:an?\s+)?image|create\s+(?:an?\s+)?image)(?:\s*[:：]\s*|\s*)/i);
